@@ -22,40 +22,102 @@ class TrackerPage extends StatefulWidget {
 }
 
 class _TrackerPageState extends State<TrackerPage> {
+  // This list holds our actual tracker data
   List<Tracker> trackers = [Tracker(name: "Example Tracker", type: "Type 1", color: Colors.purple)];
+
+  // A temporary list to save the order of trackers before we start moving them around
+  List<Tracker> _backupTrackers = [];
 
   final TextEditingController _nameController = TextEditingController();
   String _selectedType = "Type 1";
   Color _selectedColor = Colors.purple;
-  final List<Color> _colorOptions = [Colors.red, Colors.green, Colors.blue, Colors.orange];
+  final List<Color> _colorOptions = [Colors.purple, Colors.red, Colors.green, Colors.blue, Colors.orange];
 
-  void _showAddDialog() {
+  // This boolean controls whether we show the normal list or the "jiggly" reorder handles
+  bool _isReordering = false;
+
+  // This popup appears when you long-press a card
+  void _showOptionsDialog(int index) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("Options: ${trackers[index].name}"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit),
+              title: const Text("Edit Details"),
+              onTap: () {
+                Navigator.pop(context);
+                _showAddDialog(isEdit: true, index: index);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete, color: Colors.red),
+              title: const Text("Delete", style: TextStyle(color: Colors.red)),
+              onTap: () {
+                setState(() => trackers.removeAt(index));
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.reorder),
+              title: const Text("Reorder"),
+              onTap: () {
+                setState(() {
+                  // Save a copy of the current list so we can undo changes if needed
+                  _backupTrackers = List.from(trackers);
+                  _isReordering = true; 
+                });
+                Navigator.pop(context);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAddDialog({bool isEdit = false, int? index}) {
+    // If we are editing, we fill the controllers with the existing data
+    if (isEdit && index != null) {
+      _nameController.text = trackers[index].name;
+      _selectedType = trackers[index].type;
+      _selectedColor = trackers[index].color;
+    } else {
+      _nameController.clear();
+      _selectedType = "Type 1";
+      _selectedColor = Colors.purple;
+    }
+
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
+        // StatefulBuilder allows the dialog to refresh its own UI (like color dots) 
+        // without rebuilding the entire main screen behind it
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text("Add New Tracker"),
+          title: Text(isEdit ? "Edit Tracker" : "Add New Tracker"),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // TextField for Name
               TextField(controller: _nameController, decoration: const InputDecoration(labelText: "Tracker Name")),
               
-              // Dropdown for Type
+              // We use 'value' here because 'initialValue' doesn't exist for this specific dropdown widget
               DropdownButtonFormField<String>(
-                initialValue: _selectedType,
+                value: _selectedType, 
                 items: ["Type 1", "Type 2"].map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
-                onChanged: (val) => setState(() => _selectedType = val!),
+                // setDialogState tells the dialog to redraw so the dropdown text actually changes
+                onChanged: (val) => setDialogState(() => _selectedType = val!),
               ),
-              
+
               const SizedBox(height: 10),
-              
-              // Row of Color Circles
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: _colorOptions.map((c) => GestureDetector(
                   onTap: () => setDialogState(() => _selectedColor = c),
                   child: CircleAvatar(
+                    // If this dot is the selected color, give it a white background for a border effect
                     backgroundColor: _selectedColor == c ? Colors.white : Colors.transparent,
                     radius: 20,
                     child: CircleAvatar(backgroundColor: c, radius: 17),
@@ -64,28 +126,23 @@ class _TrackerPageState extends State<TrackerPage> {
               ),
             ],
           ),
-
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
             ElevatedButton(
               onPressed: () {
-                // Validation for empty name and duplicates
                 String name = _nameController.text.trim();
-                bool isDuplicate = trackers.any((t) => t.name.toLowerCase() == name.toLowerCase());
-
-                if (name.isEmpty) {
-                  print("Error: Name cannot be empty");
-                } else if (isDuplicate) {
-                  print("Error: Tracker already exists");
-                } else {
-                  setState(() {
+                if (name.isEmpty) return;
+                setState(() {
+                  if (isEdit && index != null) {
+                    trackers[index] = Tracker(name: name, type: _selectedType, color: _selectedColor);
+                  } else {
                     trackers.add(Tracker(name: name, type: _selectedType, color: _selectedColor));
-                  });
-                  _nameController.clear();
-                  Navigator.pop(context);
-                }
+                  }
+                });
+                _nameController.clear();
+                Navigator.pop(context);
               },
-              child: const Text("Add"),
+              child: Text(isEdit ? "Save" : "Add"),
             ),
           ],
         ),
@@ -93,30 +150,43 @@ class _TrackerPageState extends State<TrackerPage> {
     );
   }
 
-  bool _isReordering = false;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-
       appBar: AppBar(
         title: const Text("Trackers"), 
         backgroundColor: Colors.black,
         actions: [
-          IconButton(
-            icon: Icon(_isReordering ? Icons.check : Icons.edit),
-            onPressed: () => setState(() => _isReordering = !_isReordering),
-          )
+          // These buttons only appear when you are in the middle of reordering
+          if (_isReordering) ...[
+            IconButton(
+              icon: const Icon(Icons.close, color: Colors.red),
+              onPressed: () {
+                setState(() {
+                  // Restore the list from our backup and exit reorder mode
+                  trackers = List.from(_backupTrackers);
+                  _isReordering = false;
+                });
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.check, color: Colors.green),
+              // Just exit reorder mode and keep the new positions
+              onPressed: () => setState(() => _isReordering = false),
+            ),
+          ]
         ],
       ),
-
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           children: [
             Expanded(
-              // REORDERABLE LIST VIEW
               child: ReorderableListView(
+                // This stops Flutter from adding its own drag handles so we can use our own
+                buildDefaultDragHandles: false,
+                // This is the logic that swaps the items in our list when you drop a card
                 onReorder: (int oldIndex, int newIndex) {
                   setState(() {
                     if (newIndex > oldIndex) newIndex -= 1;
@@ -124,11 +194,12 @@ class _TrackerPageState extends State<TrackerPage> {
                     trackers.insert(newIndex, item);
                   });
                 },
-
                 children: [
                   for (int index = 0; index < trackers.length; index++)
                     InkWell(
+                      // Keys are mandatory in reorderable lists so Flutter can track which card is which
                       key: ValueKey(trackers[index].name),
+                      onLongPress: _isReordering ? null : () => _showOptionsDialog(index),
                       onTap: _isReordering ? null : () {
                         Navigator.push(
                           context,
@@ -138,7 +209,6 @@ class _TrackerPageState extends State<TrackerPage> {
                       child: Card(
                         color: trackers[index].color,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-
                         child: ListTile(
                           leading: CircleAvatar(
                             backgroundColor: Colors.white24,
@@ -147,23 +217,30 @@ class _TrackerPageState extends State<TrackerPage> {
                           ),
                           title: Text(trackers[index].name, style: const TextStyle(color: Colors.white)),
                           subtitle: Text(trackers[index].type, style: const TextStyle(color: Colors.white70)),
-                          trailing: _isReordering ? const Icon(Icons.drag_handle) : IconButton(
-                            icon: const Icon(Icons.add, color: Colors.white),
-                            onPressed: () {
-                              print("Button clicked for tracker: ${trackers[index].name}");
-                            },
-                          ),
+                          
+                          // Here we switch between the "Add" button and the drag handle
+                          trailing: _isReordering 
+                            ? ReorderableDragStartListener(
+                                index: index,
+                                child: const Icon(Icons.drag_handle, color: Colors.white),
+                              ) 
+                            : IconButton(
+                                icon: const Icon(Icons.add, color: Colors.white),
+                                onPressed: () => print("Plus clicked"),
+                              ),
                         ),
                       ),
                     ),
                 ],
               ),
             ),
-            FloatingActionButton(
-              backgroundColor: const Color(0xFFD1CCFF),
-              onPressed: _showAddDialog,
-              child: const Icon(Icons.add, color: Colors.black),
-            ),
+            // Hide the Add button so it doesn't get in the way of reordering
+            if (!_isReordering)
+              FloatingActionButton(
+                backgroundColor: const Color(0xFFD1CCFF),
+                onPressed: () => _showAddDialog(),
+                child: const Icon(Icons.add, color: Colors.black),
+              ),
           ],
         ),
       ),
