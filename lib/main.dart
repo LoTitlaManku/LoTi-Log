@@ -98,44 +98,65 @@ class _TrackerPageState extends State<TrackerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(title: const Text("Trackers"), backgroundColor: Colors.black),
+
+      appBar: AppBar(
+        title: const Text("Trackers"), 
+        backgroundColor: Colors.black,
+        actions: [
+          IconButton(
+            icon: Icon(_isReordering ? Icons.check : Icons.edit),
+            onPressed: () => setState(() => _isReordering = !_isReordering),
+          )
+        ],
+      ),
+
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           children: [
             Expanded(
-              child: ListView.builder(
-                itemCount: trackers.length,
-                itemBuilder: (context, index) {
-                  final tracker = trackers[index];
-                  return InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => TrackerDetailPage(tracker: tracker)),
-                      );
-                    },
-                    child: Card(
-                      color: trackers[index].color,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: Colors.white24,
-                          child: Text(trackers[index].type == "Type 1" ? "1" : "2", 
-                                      style: const TextStyle(color: Colors.white)),
-                        ),
-                        title: Text(trackers[index].name, style: const TextStyle(color: Colors.white)),
-                        subtitle: Text(trackers[index].type, style: const TextStyle(color: Colors.white70)),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.add, color: Colors.white),
-                          onPressed: () {
-                            print("Button clicked for tracker: ${trackers[index].name}");
-                          },
+              // REORDERABLE LIST VIEW
+              child: ReorderableListView(
+                onReorder: (int oldIndex, int newIndex) {
+                  setState(() {
+                    if (newIndex > oldIndex) newIndex -= 1;
+                    final item = trackers.removeAt(oldIndex);
+                    trackers.insert(newIndex, item);
+                  });
+                },
+
+                children: [
+                  for (int index = 0; index < trackers.length; index++)
+                    InkWell(
+                      key: ValueKey(trackers[index].name),
+                      onTap: _isReordering ? null : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => TrackerDetailPage(tracker: trackers[index])),
+                        );
+                      },
+                      child: Card(
+                        color: trackers[index].color,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: Colors.white24,
+                            child: Text(trackers[index].type == "Type 1" ? "1" : "2", 
+                                        style: const TextStyle(color: Colors.white)),
+                          ),
+                          title: Text(trackers[index].name, style: const TextStyle(color: Colors.white)),
+                          subtitle: Text(trackers[index].type, style: const TextStyle(color: Colors.white70)),
+                          trailing: _isReordering ? const Icon(Icons.drag_handle) : IconButton(
+                            icon: const Icon(Icons.add, color: Colors.white),
+                            onPressed: () {
+                              print("Button clicked for tracker: ${trackers[index].name}");
+                            },
+                          ),
                         ),
                       ),
                     ),
-                  );
-                },
+                ],
               ),
             ),
             FloatingActionButton(
