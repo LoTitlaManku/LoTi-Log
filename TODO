@@ -1,7 +1,7 @@
 
 
 TYPES OF TRACKERS:
-- Singular Datetime list
+✓ Singular Datetime list
 --> e.g. Tracker "Gym" with entries "2024-01-01 10:00", "2024-01-03 15:00", etc.
 - Singular Datetime range list
 --> e.g. Tracker "Gym" with entries from "2024-01-01 00:00" to "2024-01-07 23:59"
