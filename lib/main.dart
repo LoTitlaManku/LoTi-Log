@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
-import 'single_date_tracker.dart';
+import 'tracker_page_main.dart';
 import 'themes.dart';
 
 void main() async {

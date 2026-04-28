@@ -1,325 +1,24 @@
 
 import 'package:flutter/material.dart';
-import 'dart:convert';
-import 'package:window_manager/window_manager.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'themes.dart';
 import 'models.dart';
 
 // #########################################################################################
 
-class TrackerPage extends StatefulWidget {
-  const TrackerPage({super.key});
-
-  @override
-  State<TrackerPage> createState() => _TrackerPageState();
-}
-
-class _TrackerPageState extends State<TrackerPage> {
-  List<Tracker> trackers = [Tracker(name: "Example Tracker", type: "Date list", color: AppColors.brightPurple)];
-  List<Tracker> _backupTrackers = [];
-
-  final TextEditingController _nameController = TextEditingController();
-  String _selectedType = "Date list";
-  Color _selectedColor = AppColors.brightPurple;
-  final List<Color> _colorOptions = [AppColors.brightPurple, Colors.red, Colors.green, Colors.blue, Colors.orange];
-
-  bool _isReordering = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // Automatically load the saved data the moment the page opens
-    _loadData();
-  }
-
-  // Finds the correct private folder to store data
-  Future<void> _saveData() async {
-    final prefs = await SharedPreferences.getInstance();
-    List<Map<String, dynamic>> mapList = trackers.map((t) => t.toMap()).toList();
-    String encodedData = jsonEncode(mapList);
-    await prefs.setString('tracker_list', encodedData);
-  }
-
-  // Loads the data when the app starts
-  Future<void> _loadData() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      String? encodedData = prefs.getString('tracker_list');
-      if (encodedData != null) {
-        List<dynamic> jsonList = jsonDecode(encodedData);
-        setState(() {
-          trackers = jsonList.map((item) => Tracker.fromMap(item)).toList();
-        });
-      }
-    } catch (e) {
-      debugPrint("Error loading data: $e");
-    }
-  }
-
-  // This popup appears when you long-press a card
-  void _showOptionsDialog(int index) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text("Options: ${trackers[index].name}"),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Edit option
-            ListTile(
-              leading: const Icon(Icons.edit),
-              title: const Text("Edit Details"),
-              onTap: () {
-                Navigator.pop(context);
-                _showAddDialog(isEdit: true, index: index);
-              },
-            ),
-
-            // Delete option
-            ListTile(
-              leading: const Icon(Icons.delete, color: Colors.red),
-              title: const Text("Delete", style: TextStyle(color: Colors.red)),
-              onTap: () {
-                setState(() {
-                  trackers.removeAt(index);
-                });
-                _saveData();
-                Navigator.pop(context);
-              },
-            ),
-
-            // Reorder option
-            ListTile(
-              leading: const Icon(Icons.reorder),
-              title: const Text("Reorder"),
-              onTap: () {
-                setState(() {
-                  _backupTrackers = List.from(trackers);
-                  _isReordering = true; 
-                });
-                Navigator.pop(context);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showAddDialog({bool isEdit = false, int? index}) {
-    // If we are editing, we fill the controllers with the existing data
-    if (isEdit && index != null) {
-      _nameController.text = trackers[index].name;
-      _selectedType = trackers[index].type;
-      _selectedColor = trackers[index].color;
-    } else {
-      _nameController.clear();
-      _selectedType = "Date list";
-      _selectedColor = AppColors.brightPurple;
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(isEdit ? "Edit Tracker" : "Add New Tracker"),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Name field
-              TextField(controller: _nameController, decoration: const InputDecoration(labelText: "Tracker Name")),
-              
-              // Type dropdown
-              DropdownButtonFormField<String>(
-                value: _selectedType, 
-                items: ["Date list", "Date range"].map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
-                onChanged: (val) => setDialogState(() => _selectedType = val!),
-              ),
-
-              // Color selection row
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: _colorOptions.map((c) => GestureDetector(
-                  onTap: () => setDialogState(() => _selectedColor = c),
-                  child: CircleAvatar(
-                    backgroundColor: _selectedColor == c ? Colors.white : Colors.transparent,
-                    radius: 20,
-                    child: CircleAvatar(backgroundColor: c, radius: 17),
-                  ),
-                )).toList(),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
-            ElevatedButton(
-              onPressed: () {
-                String name = _nameController.text.trim();
-                if (name.isEmpty) return;
-                setState(() {
-                  if (isEdit && index != null) {
-                    trackers[index] = Tracker(name: name, type: _selectedType, color: _selectedColor);
-                  } else {
-                    trackers.add(Tracker(name: name, type: _selectedType, color: _selectedColor));
-                  }
-                });
-                _saveData();
-                _nameController.clear();
-                Navigator.pop(context);
-              },
-              child: Text(isEdit ? "Save" : "Add"),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: DragToMoveArea(
-          child: AppBar(
-            title: const Text("Trackers"), 
-            backgroundColor: Colors.black,
-            actions: [
-              if (_isReordering) ...[
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.red),
-                  onPressed: () {
-                    setState(() {
-                      trackers = List.from(_backupTrackers);
-                      _isReordering = false;
-                    });
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.check, color: Colors.green),
-                  onPressed: () {
-                    setState(() {
-                      _isReordering = false;
-                    });
-                    _saveData();
-                  },
-                ),
-              ]
-            ],
-          ),
-        ),
-      ),
-
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
-            Expanded(
-              child: ReorderableListView(
-                buildDefaultDragHandles: false,
-                onReorder: (int oldIndex, int newIndex) {
-                  setState(() {
-                    if (newIndex > oldIndex) newIndex -= 1;
-                    final item = trackers.removeAt(oldIndex);
-                    trackers.insert(newIndex, item);
-                  });
-                },
-                children: [
-                  for (int index = 0; index < trackers.length; index++)
-                    InkWell(
-                      key: ValueKey(trackers[index].name),
-                      onLongPress: _isReordering ? null : () => _showOptionsDialog(index),
-                      onTap: _isReordering ? null : () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => TrackerDetailPage(
-                            tracker: trackers[index], 
-                            onUpdate: () => _saveData(),
-                          )),
-                        ).then((_) => setState(() {}));
-                      },
-                      // Each tracker card
-                      child: Card(
-                        color: trackers[index].color,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                        child: ListTile(
-                          // Type icon
-                          leading: CircleAvatar(
-                            backgroundColor: Colors.white24,
-                            child: SvgPicture.asset(
-                              trackers[index].type == "Date list" ? 'assets/icons/calendar.svg' : 'assets/icons/range.svg',
-                              width: 20,
-                              height: 20,
-                              colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
-                            ),
-                          ),
-
-                          // Name and type subtitle
-                          title: Text(trackers[index].name, style: const TextStyle(color: Colors.white)),
-                          subtitle: Text(trackers[index].type, style: const TextStyle(color: Colors.white70)),
-
-                          // Add entry button or drag handle
-                          trailing: _isReordering 
-                            ? ReorderableDragStartListener(
-                                index: index,
-                                child: const Icon(Icons.drag_handle, color: Colors.white),
-                              ) 
-                            : IconButton(
-                                icon: const Icon(Icons.add, color: Colors.white),
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => TrackerDetailPage(
-                                        tracker: trackers[index], 
-                                        onUpdate: () => _saveData(),
-                                        openAddDialog: true, // This tells the page to show the dialog!
-                                      ),
-                                    ),
-                                  ).then((_) => setState(() {}));
-                                },
-                              ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            // Main add button
-            if (!_isReordering)
-              FloatingActionButton(
-                backgroundColor: AppColors.accentPurple,
-                onPressed: () => _showAddDialog(),
-                child: const Icon(Icons.add, color: Colors.white),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// #########################################################################################
-
-class TrackerDetailPage extends StatefulWidget {
+class DateListDetailPage extends StatefulWidget {
   final Tracker tracker;
-  final Function() onUpdate; // Callback to save data when entry added
+  final Function() onUpdate;
   final bool openAddDialog;
 
-  const TrackerDetailPage({super.key, required this.tracker, required this.onUpdate, this.openAddDialog = false});
+  const DateListDetailPage({super.key, required this.tracker, required this.onUpdate, this.openAddDialog = false});
 
   @override
-  State<TrackerDetailPage> createState() => _TrackerDetailPageState();
+  State<DateListDetailPage> createState() => _DateListDetailPageState();
 }
 
-class _TrackerDetailPageState extends State<TrackerDetailPage> {
+class _DateListDetailPageState extends State<DateListDetailPage> {
   String sortOption = "Date Descending"; 
   DateTime? filterAfter;
   DateTime? filterBefore;
@@ -374,7 +73,7 @@ class _TrackerDetailPageState extends State<TrackerDetailPage> {
                         context: context,
                         initialDate: selectedDate,
                         firstDate: DateTime(2000),
-                        lastDate: DateTime(2100),
+                        lastDate: DateTime.now(),
                       );
                       if (picked != null) setDialogState(() => selectedDate = picked);
                     },
@@ -510,7 +209,7 @@ class _TrackerDetailPageState extends State<TrackerDetailPage> {
                 DropdownButton<String>(
                   value: sortOption,
                   isExpanded: true,
-                  items: ["Date Ascending", "Date Descending", "Notes first", "Notes last"]
+                  items: ["Date Ascending", "Date Descending", "Notes First", "Notes Last"]
                       .map((o) => DropdownMenuItem(value: o, child: Text(o)))
                       .toList(),
                   onChanged: (val) => setDialogState(() => sortOption = val!),
@@ -583,10 +282,10 @@ class _TrackerDetailPageState extends State<TrackerDetailPage> {
     // Sort
     list.sort((a, b) {
       switch (sortOption) {
-        case "Date Ascending": return a.date.compareTo(b.date);
+        case "Date Descending": return b.date.compareTo(a.date);
         case "Notes first": return (b.note ?? "").compareTo(a.note ?? "");
         case "Notes last": return (a.note ?? "").compareTo(b.note ?? "");
-        default: return b.date.compareTo(a.date); // Date Descending
+        default: return a.date.compareTo(b.date); // Date Ascending
       }
     });
     return list;

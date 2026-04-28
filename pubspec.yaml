@@ -14,6 +14,7 @@ dependencies:
   window_manager: ^0.4.0
   intl: ^0.19.0
   flutter_svg: ^2.0.10
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:
@@ -31,4 +32,7 @@ flutter:
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
   assets:
-    - assets/icons/
+    - assets/icons/calendar_v2.svg
+    - assets/icons/range_v2.svg
+    - assets/icons/list_v2.svg
+    - assets/icons/range_list_v2.svg

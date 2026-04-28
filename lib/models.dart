@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 
+// #########################################################################################
 
 class Tracker {
   String name;
@@ -21,7 +22,7 @@ class Tracker {
       'name': name,
       'type': type,
       'color': color.value,
-      'entries': entries.map((e) => {'date': e.date.millisecondsSinceEpoch, 'note': e.note}).toList(),
+      'entries': entries.map((e) => e.toMap()).toList(),
     };
   }
 
@@ -32,10 +33,7 @@ class Tracker {
       type: map['type'],
       color: Color(map['color']),
       entries: (map['entries'] as List<dynamic>?)
-          ?.map((e) => TrackerEntry(
-                date: DateTime.fromMillisecondsSinceEpoch(e['date']),
-                note: e['note'],
-              ))
+          ?.map((e) => TrackerEntry.fromMap(e))
           .toList() ?? [],
     );
   }
@@ -43,7 +41,32 @@ class Tracker {
 
 class TrackerEntry {
   DateTime date;
+  DateTime? endDate;
+  String? title;
   String? note;
+  String? url;
 
-  TrackerEntry({required this.date, this.note});
+  TrackerEntry({required this.date, this.endDate, this.title, this.note, this.url});
+
+  Map<String, dynamic> toMap() {
+    return {
+      'date': date.millisecondsSinceEpoch,
+      'endDate': endDate?.millisecondsSinceEpoch,
+      'title': title,
+      'note': note,
+      'url': url,
+    };
+  }
+
+factory TrackerEntry.fromMap(Map<String, dynamic> map) {
+    return TrackerEntry(
+      date: DateTime.fromMillisecondsSinceEpoch(map['date']),
+      endDate: map['endDate'] != null 
+          ? DateTime.fromMillisecondsSinceEpoch(map['endDate']) 
+          : null,
+      title: map['title'],
+      note: map['note'],
+      url: map['url'],
+    );
+  }
 }
