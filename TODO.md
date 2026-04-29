@@ -30,9 +30,9 @@
     ✓ Same as previous range & multi list
 
 ## Settings
-    - Date export/import
-    - Clear all data
-    - Encryption? (biometrics/pin)
+    ✓ Date export/import
+    ✓ Clear all data
+    ✗ Encryption? (biometrics/pin)
 
     - Tags
     - Folders

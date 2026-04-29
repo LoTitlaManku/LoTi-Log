@@ -73,6 +73,22 @@ factory TrackerEntry.fromMap(Map<String, dynamic> map) {
 
 // #########################################################################################
 
+class CalendarEvent {
+  final String title;
+  final Color color;
+  final bool isRange;
+  final bool isStart;
+  final bool isEnd;
+
+  CalendarEvent(this.title, this.color, {
+    this.isRange = false, 
+    this.isStart = false, 
+    this.isEnd = false
+  });
+}
+
+// #########################################################################################
+
 class UserProfile {
   String username;
 

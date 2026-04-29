@@ -1,7 +1,6 @@
 
 import 'dart:io';
 import 'dart:convert';
-import 'themes.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,6 +11,8 @@ import 'settings_page_profile.dart';
 import 'settings_page_support.dart';
 import 'models.dart';
 import 'signals.dart';
+import 'themes.dart';
+
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -78,7 +79,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final Map<String, dynamic> exportMap = {
         "metadata": {
           "export_date": DateTime.now().toIso8601String(),
-          "app_version": "alpha_V01a",
+          "app_version": "v0.1a (Alpha)",
         },
         "data": allUserData,
       };
@@ -338,58 +339,62 @@ class _SettingsPageState extends State<SettingsPage> {
         elevation: 0,
       ),
 
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        children: [
-          // ---  Profile Section  ---
-          _buildProfileCard(context),
-          const SizedBox(height: 32),
+      body: Column(children: [
+        Expanded(child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          children: [
+            // ---  Profile Section  ---
+            _buildProfileCard(context),
+            const SizedBox(height: 32),
 
-          // ---  Tracker Management Section  ---
-          _buildSectionLabel("Manage Data"),
-          // Import data
-          _buildSettingsTile(
-            icon: Icons.file_upload_outlined,
-            title: "Import Data",
-            onTap: _importData,
-          ),
-          // Export data
-          _buildSettingsTile(
-            icon: Icons.file_download_outlined,
-            title: "Export Data",
-            onTap: _exportData,
-          ),
-          // Delete all data
-          _buildSettingsTile(
-            icon: Icons.delete_sweep_outlined,
-            title: "Data All Data",
-            iconColor: Colors.redAccent,
-            onTap: () => _confirmClearAll(context),
-          ),
-          const SizedBox(height: 24),
+            // ---  Tracker Management Section  ---
+            _buildSectionLabel("Manage Data"),
+            // Import data
+            _buildSettingsTile(
+              icon: Icons.file_upload_outlined,
+              title: "Import Data",
+              onTap: _importData,
+            ),
+            // Export data
+            _buildSettingsTile(
+              icon: Icons.file_download_outlined,
+              title: "Export Data",
+              onTap: _exportData,
+            ),
+            // Delete all data
+            _buildSettingsTile(
+              icon: Icons.delete_sweep_outlined,
+              title: "Data All Data",
+              iconColor: Colors.redAccent,
+              onTap: () => _confirmClearAll(context),
+            ),
+            const SizedBox(height: 24),
 
-          // --- General  ---
-          _buildSectionLabel("General"),
-          _buildSettingsTile(icon: Icons.notifications_none_outlined, title: "Notifications", onTap: () {}),
-          _buildSettingsTile(icon: Icons.lock_outline, title: "Privacy", onTap: () {}),
-          _buildSettingsTile(icon: Icons.hourglass_empty, title: "Maybe coming soon...", onTap: () {}),
-          _buildSettingsTile(
-            icon: Icons.help_outline, 
-            title: "Support", 
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SupportPage()),
-              );
-            },
-          ),
-          _buildSettingsTile(
-            icon: Icons.favorite_outline,
-            title: "Donate (Buy me a KB of RAM!)", 
-            onTap: _launchDonation,
-          ),
-        ],
-      ),
+            // --- General  ---
+            _buildSectionLabel("General"),
+            _buildSettingsTile(icon: Icons.hourglass_empty, title: "Maybe coming soon...", onTap: () {}),
+            _buildSettingsTile(
+              icon: Icons.help_outline, 
+              title: "Support", 
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SupportPage()),
+                );
+              },
+            ),
+            _buildSettingsTile(
+              icon: Icons.favorite_outline,
+              title: "Donate (Buy me a KB of RAM!)", 
+              onTap: _launchDonation,
+            ),
+
+          ])),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
+          child: Text("Loti Log - v0.1a (Alpha)", style: TextStyle(color: Colors.grey, fontSize: 12), textAlign: TextAlign.center),
+        ),
+      ]),
     );
   }
 }

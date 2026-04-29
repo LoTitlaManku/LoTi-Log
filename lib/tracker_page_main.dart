@@ -45,6 +45,7 @@ class _TrackerPageState extends State<TrackerPage> {
     final prefs = await SharedPreferences.getInstance();
     List<Map<String, dynamic>> mapList = trackers.map((t) => t.toMap()).toList();
     String encodedData = jsonEncode(mapList);
+    trackerRefreshSignal.value++;
     await prefs.setString('tracker_list', encodedData);
   }
 

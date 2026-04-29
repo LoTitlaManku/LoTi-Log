@@ -4,6 +4,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'tracker_page_main.dart';
 import 'settings_page_main.dart';
+import 'calendar_page_main.dart';
 import 'themes.dart';
 
 void main() async {
@@ -52,6 +53,7 @@ class _MainNavigationState extends State<MainNavigation> {
   // List of pages to display
   final _pages = [
     const TrackerPage(),
+    const CalendarPage(),
     const SettingsPage(),
   ];
 
@@ -70,10 +72,17 @@ class _MainNavigationState extends State<MainNavigation> {
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
         items: [
+          // Tracker Page
           BottomNavigationBarItem(
             icon: Icon(Icons.format_list_bulleted),
             label: "Trackers"
           ),
+          // Calendar Page
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_today),
+            label: "Calendar"
+          ),
+          // Setting Page
           BottomNavigationBarItem(
             icon: Icon(Icons.settings), 
             label: "Settings"
