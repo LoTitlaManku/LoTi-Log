@@ -21,7 +21,7 @@ class Tracker {
     return {
       'name': name,
       'type': type,
-      'color': color.value,
+      'color': color.toARGB32(),
       'entries': entries.map((e) => e.toMap()).toList(),
     };
   }
@@ -68,5 +68,21 @@ factory TrackerEntry.fromMap(Map<String, dynamic> map) {
       note: map['note'],
       url: map['url'],
     );
+  }
+}
+
+// #########################################################################################
+
+class UserProfile {
+  String username;
+
+  UserProfile({required this.username});
+
+  // Convert to map for saving
+  Map<String, dynamic> toMap() => {'username': username};
+
+  // Create from map for loading
+  factory UserProfile.fromMap(Map<String, dynamic> map) {
+    return UserProfile(username: map['username'] ?? "Guest");
   }
 }

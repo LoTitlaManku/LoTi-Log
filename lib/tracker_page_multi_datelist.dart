@@ -216,7 +216,7 @@ class _MultiDateListDetailPageState extends State<MultiDateListDetailPage> {
                       child: Switch(
                         value: showTime,
                         onChanged: (val) => setDialogState(() => showTime = val),
-                        activeColor: AppColors.faintPurple,
+                        activeTrackColor: AppColors.faintPurple,
                       ),
                     ),
                   ],
@@ -265,7 +265,7 @@ class _MultiDateListDetailPageState extends State<MultiDateListDetailPage> {
 
                 setState(() {
                   if (isEdit) {
-                    int index = widget.tracker.entries.indexOf(existingTrackerEntry!);
+                    int index = widget.tracker.entries.indexOf(existingTrackerEntry);
                     widget.tracker.entries[index] = TrackerEntry(
                       date: finalDate, 
                       title: titleController.text.trim(),

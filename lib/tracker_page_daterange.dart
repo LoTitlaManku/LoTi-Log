@@ -159,7 +159,7 @@ class _DateRangeDetailPageState extends State<DateRangeDetailPage> {
                       child: Switch(
                         value: showTime,
                         onChanged: (val) => setDialogState(() => showTime = val),
-                        activeColor: AppColors.faintPurple,
+                        activeTrackColor: AppColors.faintPurple,
                       ),
                     ),
                   ],
@@ -230,7 +230,7 @@ class _DateRangeDetailPageState extends State<DateRangeDetailPage> {
 
                 setState(() {
                   if (isEdit) {
-                    int index = widget.tracker.entries.indexOf(existingTrackerEntry!);
+                    int index = widget.tracker.entries.indexOf(existingTrackerEntry);
                     widget.tracker.entries[index] = TrackerEntry(date: finalStart, endDate: finalEnd, note: noteController.text);
                   } else {
                     widget.tracker.entries.add(TrackerEntry(date: finalStart, endDate: finalEnd, note: noteController.text));
@@ -435,22 +435,28 @@ class _DateRangeDetailPageState extends State<DateRangeDetailPage> {
                   children: [
                     // Datetime display row
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         // Start Date Column
-                        Column(
-                          children: [
-                            Text(startText, style: const TextStyle(fontSize: 14)),
-                            if (hasTime) Text(startTimeText, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                          ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(startText, style: const TextStyle(fontSize: 14)),
+                              if (hasTime) Text(startTimeText, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                            ],
+                          ),
                         ),
-                        const Padding(padding: EdgeInsets.symmetric(horizontal: 8.0), child: Text("—")),
+                        const Padding(padding: EdgeInsets.symmetric(horizontal: 8.0), child: Text("–")),
+
                         // End Date Column
-                        Column(
-                          children: [
-                            Text(endText, style: const TextStyle(fontSize: 14)),
-                            if (endTimeText.isNotEmpty) Text(endTimeText, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                          ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(endText, style: const TextStyle(fontSize: 14)),
+                              if (hasTime) Text(endTimeText, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                            ],
+                          ),
                         ),
                       ],
                     ),

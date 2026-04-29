@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'tracker_page_main.dart';
+import 'settings_page_main.dart';
 import 'themes.dart';
 
 void main() async {
@@ -33,9 +34,52 @@ class LotiApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(primaryColor: AppColors.accentPurple),
-      home: const TrackerPage(),
+      home: const MainNavigation(),
     );
   }
 }
 
+class MainNavigation extends StatefulWidget {
+  const MainNavigation({super.key});
 
+  @override
+  State<MainNavigation> createState() => _MainNavigationState();
+}
+
+class _MainNavigationState extends State<MainNavigation> {
+  var _currentIndex = 0;
+
+  // List of pages to display
+  final _pages = [
+    const TrackerPage(),
+    const SettingsPage(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _pages,
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+        backgroundColor: Colors.black,
+        selectedItemColor: AppColors.accentPurple,
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
+        items: [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.format_list_bulleted),
+            label: "Trackers"
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings), 
+            label: "Settings"
+          ),
+        ],
+      ),
+    );
+  }
+}

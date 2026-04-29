@@ -272,7 +272,7 @@ class _MultiDateRangeDetailPageState extends State<MultiDateRangeDetailPage> {
                       child: Switch(
                         value: showTime,
                         onChanged: (val) => setDialogState(() => showTime = val),
-                        activeColor: AppColors.faintPurple,
+                        activeTrackColor: AppColors.faintPurple,
                       ),
                     ),
                   ],
@@ -325,7 +325,7 @@ class _MultiDateRangeDetailPageState extends State<MultiDateRangeDetailPage> {
 
                 setState(() {
                   if (isEdit) {
-                    int index = widget.tracker.entries.indexOf(existingTrackerEntry!);
+                    int index = widget.tracker.entries.indexOf(existingTrackerEntry);
                     widget.tracker.entries[index] = TrackerEntry(
                       date: finalStart, 
                       endDate: finalEnd,
@@ -568,11 +568,31 @@ class _MultiDateRangeDetailPageState extends State<MultiDateRangeDetailPage> {
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Date
-                    Text(
-                      "$startText $startTimeText – $endText $endTimeText",
-                      style: const TextStyle(fontSize: 12, color: Colors.grey)
-                      ),
+                    // Datetime display row
+                    Row(
+                      children: [
+                        // Start Date Column
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text("$startText $startTimeText", style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                            ],
+                          ),
+                        ),
+                        const Padding(padding: EdgeInsets.symmetric(horizontal: 8.0), child: Text("–", style: TextStyle(fontSize: 12, color: Colors.grey))),
+
+                        // End Date Column
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text("$endText $endTimeText", style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
                 onTap: () => _showAddEntryDialog(existingTrackerEntry: trackerEntry),

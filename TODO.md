@@ -28,3 +28,16 @@
     
     Multi-Item Datetime range list:
     ✓ Same as previous range & multi list
+
+## Settings
+    - Date export/import
+    - Clear all data
+    - Encryption? (biometrics/pin)
+
+    - Tags
+    - Folders
+    - Stats/calendar view
+    - Notifs?
+
+    - Cloud backup?
+    - 

@@ -109,7 +109,7 @@ class _DateListDetailPageState extends State<DateListDetailPage> {
                       child: Switch(
                         value: showTime,
                         onChanged: (val) => setDialogState(() => showTime = val),
-                        activeColor: AppColors.faintPurple,
+                        activeTrackColor: AppColors.faintPurple,
                       ),
                     ),
                   ],
@@ -176,7 +176,7 @@ class _DateListDetailPageState extends State<DateListDetailPage> {
 
                 setState(() {
                   if (isEdit) {
-                    int index = widget.tracker.entries.indexOf(existingTrackerEntry!);
+                    int index = widget.tracker.entries.indexOf(existingTrackerEntry);
                     widget.tracker.entries[index] = TrackerEntry(date: finalDate, note: noteController.text);
                   } else {
                     widget.tracker.entries.add(TrackerEntry(date: finalDate, note: noteController.text));

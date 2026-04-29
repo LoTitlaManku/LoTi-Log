@@ -11,6 +11,7 @@ import 'tracker_page_datelist.dart';
 import 'tracker_page_daterange.dart';
 import 'tracker_page_multi_datelist.dart';
 import 'tracker_page_multi_daterange.dart';
+import 'signals.dart';
 
 // #########################################################################################
 
@@ -35,7 +36,7 @@ class _TrackerPageState extends State<TrackerPage> {
   @override
   void initState() {
     super.initState();
-    // Automatically load the saved data the moment the page opens
+    trackerRefreshSignal.addListener(_loadData);
     _loadData();
   }
 
@@ -174,7 +175,7 @@ class _TrackerPageState extends State<TrackerPage> {
               
               // Type dropdown
               DropdownButtonFormField<String>(
-                value: _selectedType, 
+                initialValue: _selectedType, 
                 items: ["Date list", "Date range", "Multi-Item Date List", "Multi-Item Date Range"].map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
                 onChanged: (val) => setDialogState(() => _selectedType = val!),
               ),
