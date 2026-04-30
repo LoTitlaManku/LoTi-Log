@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import 'themes.dart';
 import 'models.dart';
+import 'tracker_page_stats.dart';
 
 // #########################################################################################
 
@@ -24,6 +25,8 @@ class _DateListDetailPageState extends State<DateListDetailPage> {
   DateTime? filterBefore;
   String noteFilter = "Either"; // "Notes Only", "No Notes", "Either"
   String timeFilter = "Either"; // "With Time", "Without Time", "Either"
+
+  var _currentIndex = 0;
 
   @override
   void initState() {
@@ -311,21 +314,21 @@ class _DateListDetailPageState extends State<DateListDetailPage> {
       ),
 
       // List of entries
-      body: Stack(
+      body: IndexedStack(
+        index: _currentIndex,
         children: [
-          // Entry tile rendering
+          // List View
           ListView.builder(
             itemCount: displayEntries.length,
             itemBuilder: (context, index) {
-              // Format date of each entry
               final trackerEntry = displayEntries[index];
               bool hasTime = !(trackerEntry.date.hour == 0 && trackerEntry.date.minute == 0);
               String formattedDate = DateFormat(hasTime ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy').format(trackerEntry.date);
           
-              // Return each entry card
               return ListTile(
                 tileColor: (index % 2 == 0) ? Colors.black : Colors.grey[900],
                 title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start, // Better alignment for lists
                   children: [
                     Text(formattedDate, style: const TextStyle(fontSize: 16)),
                     if (trackerEntry.note != null && trackerEntry.note!.isNotEmpty)
@@ -337,18 +340,36 @@ class _DateListDetailPageState extends State<DateListDetailPage> {
             },
           ),
 
-          // Add Entry button
-          Positioned(
-            bottom: 20,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: FloatingActionButton(
-                backgroundColor: AppColors.accentPurple,
-                onPressed: _showAddEntryDialog,
-                child: const Icon(Icons.add, color: Colors.white),
-              ),
-            ),
+          // Stats Page
+          TrackerStatsView(tracker: widget.tracker),
+        ],
+      ),
+
+      floatingActionButton: _currentIndex == 0 
+        ? FloatingActionButton(
+            backgroundColor: AppColors.accentPurple,
+            onPressed: _showAddEntryDialog,
+            child: const Icon(Icons.add, color: Colors.white),
+          )
+        : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+        backgroundColor: Colors.black,
+        selectedItemColor: AppColors.accentPurple,
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
+        items: [
+          // Main Tracker Page
+          BottomNavigationBarItem(
+            icon: Icon(Icons.format_list_bulleted),
+            label: "Items"
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.stacked_bar_chart),
+            label: "Stats"
           ),
         ],
       ),

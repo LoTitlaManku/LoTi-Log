@@ -364,7 +364,7 @@ class _SettingsPageState extends State<SettingsPage> {
             // Delete all data
             _buildSettingsTile(
               icon: Icons.delete_sweep_outlined,
-              title: "Data All Data",
+              title: "Delete All Data",
               iconColor: Colors.redAccent,
               onTap: () => _confirmClearAll(context),
             ),

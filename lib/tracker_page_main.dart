@@ -23,12 +23,13 @@ class TrackerPage extends StatefulWidget {
 }
 
 class _TrackerPageState extends State<TrackerPage> {
-  List<Tracker> trackers = [Tracker(name: "Example Tracker", type: "Date list", color: AppColors.brightPurple)];
+  List<Tracker> trackers = [Tracker(name: "Example Tracker", type: "Date list", displayOnCalendar: true, color: AppColors.brightPurple)];
   List<Tracker> _backupTrackers = [];
 
   final TextEditingController _nameController = TextEditingController();
   String _selectedType = "Date list";
   Color _selectedColor = AppColors.brightPurple;
+  bool _selectedDisplayOnCalendar = true;
   final List<Color> _colorOptions = [AppColors.brightPurple, Colors.red, Colors.green, Colors.blue, Colors.orange];
 
   bool _isReordering = false;
@@ -152,7 +153,7 @@ class _TrackerPageState extends State<TrackerPage> {
   }
 
   void _showAddDialog({bool isEdit = false, int? index}) {
-    // If we are editing, we fill the controllers with the existing data
+    // If editing, fill the controllers with the existing data
     if (isEdit && index != null) {
       _nameController.text = trackers[index].name;
       _selectedType = trackers[index].type;
@@ -179,6 +180,33 @@ class _TrackerPageState extends State<TrackerPage> {
                 initialValue: _selectedType, 
                 items: ["Date list", "Date range", "Multi-Item Date List", "Multi-Item Date Range"].map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
                 onChanged: (val) => setDialogState(() => _selectedType = val!),
+              ),
+
+              // DisplayOnCalendar selection
+              const SizedBox(height: 5),
+              Padding(
+                padding: EdgeInsets.zero,
+                child: Row(
+                  children: [
+                    const Text("Show on Calendar", style: TextStyle(fontSize: 15, fontFamily: "Inter")),
+                    const Spacer(),
+                    Transform.scale(
+                      scale: 0.8,
+                      child: Switch(
+                        value: _selectedDisplayOnCalendar,
+                        onChanged: (bool value) {
+                          setDialogState(() {
+                            _selectedDisplayOnCalendar = value;
+                          });
+                          setState(() {
+                            _selectedDisplayOnCalendar = value;
+                          });
+                        },                       
+                       activeTrackColor: AppColors.faintPurple,
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
               // Color selection row
@@ -213,11 +241,12 @@ class _TrackerPageState extends State<TrackerPage> {
                     trackers[index] = Tracker(
                       name: name, 
                       type: _selectedType, 
+                      displayOnCalendar: _selectedDisplayOnCalendar,
                       color: _selectedColor,
                       entries: existingEntries,
                     );
                   } else {
-                    trackers.add(Tracker(name: name, type: _selectedType, color: _selectedColor));
+                    trackers.add(Tracker(name: name, type: _selectedType, displayOnCalendar: _selectedDisplayOnCalendar, color: _selectedColor));
                   }
                 });
                 _saveData();

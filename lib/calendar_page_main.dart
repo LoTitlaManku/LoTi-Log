@@ -17,9 +17,7 @@ class CalendarPage extends StatefulWidget {
 }
 
 class _CalendarPageState extends State<CalendarPage> {
-  CalendarFormat _calendarFormat = CalendarFormat.month;
-  DateTime _focusedDay = DateTime.now();
-  DateTime? _selectedDay;
+  final DateTime _focusedDay = DateTime.now();
 
   List<Map<String, dynamic>> _allTrackers = [];
 
@@ -53,88 +51,117 @@ class _CalendarPageState extends State<CalendarPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(title: const Text("Timeline"), backgroundColor: Colors.black,),
+      appBar: AppBar(title: const Text("Calendar"), backgroundColor: Colors.black,),
       body: TableCalendar(
         eventLoader: _getEventsForDay,
-        rowHeight: 75,
+        rowHeight: 85,
         calendarBuilders: CalendarBuilders(
           markerBuilder: (context, date, events) {
             if (events.isEmpty) return const SizedBox();
             final eventList = events.cast<CalendarEvent>();
 
             return Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: eventList.take(3).map((event) {
-                // Logic for bar shape
-                BorderRadius borderRadius = BorderRadius.circular(4);
-                EdgeInsets margin = const EdgeInsets.symmetric(horizontal: 4, vertical: 0.5);
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                const SizedBox(height: 40),
+                ...eventList.take(3).map((event) {
+                  BorderRadius borderRadius = BorderRadius.circular(4);
+                  EdgeInsets margin = const EdgeInsets.symmetric(horizontal: 4, vertical: 1);
 
-                if (event.isRange) {
-                  margin = const EdgeInsets.symmetric(vertical: 0.5);
-                  if (event.isStart && !event.isEnd) {
-                    borderRadius = const BorderRadius.only(topLeft: Radius.circular(4), bottomLeft: Radius.circular(4));
-                    margin = const EdgeInsets.only(left: 4, top: 1, bottom: 1);
-                  } else if (event.isEnd && !event.isStart) {
-                    borderRadius = const BorderRadius.only(topRight: Radius.circular(4), bottomRight: Radius.circular(4));
-                    margin = const EdgeInsets.only(right: 4, top: 1, bottom: 1);
-                  } else if (!event.isStart && !event.isEnd) {
-                    borderRadius = BorderRadius.zero; // Middle of a range
-                    margin = const EdgeInsets.symmetric(vertical: 0.5);
+                  if (event.isRange) {
+                    margin = const EdgeInsets.symmetric(vertical: 1);
+                    if (event.isStart && !event.isEnd) {
+                      borderRadius = const BorderRadius.only(topLeft: Radius.circular(4), bottomLeft: Radius.circular(4));
+                      margin = const EdgeInsets.only(left: 4, top: 1, bottom: 1);
+                    } else if (event.isEnd && !event.isStart) {
+                      borderRadius = const BorderRadius.only(topRight: Radius.circular(4), bottomRight: Radius.circular(4));
+                      margin = const EdgeInsets.only(right: 4, top: 1, bottom: 1);
+                    } else if (!event.isStart && !event.isEnd) {
+                      borderRadius = BorderRadius.zero; // Middle of a range
+                      margin = const EdgeInsets.symmetric(vertical: 1);
+                    }
                   }
-                }
 
-                return Container(
-                  height: 14,
-                  width: double.infinity,
-                  margin: margin,
-                  decoration: BoxDecoration(
-                    color: event.color.withAlpha(50),
-                    borderRadius: borderRadius,
-                  ),
-                  child: Center(
-                    child: Text(
-                      event.title.length > 7 ? event.title.substring(0, 7) : event.title,
-                      style: TextStyle(color: Color.lerp(event.color, Colors.white, 0.35), fontSize: 8, fontWeight: FontWeight.bold, fontFamily: "Inter"),
-                      overflow: TextOverflow.clip,
-                      maxLines: 1,
+                  return Container(
+                    height: 13,
+                    width: double.infinity,
+                    margin: margin,
+                    decoration: BoxDecoration(
+                      color: event.color.withAlpha(50),
+                      borderRadius: borderRadius,
                     ),
-                  ),
-                );
-              }).toList(),
+                    child: Center(
+                      child: Builder(
+                        builder: (context) {
+                          bool isFirstDayOfWeek = date.weekday == DateTime.sunday;
+                          bool shouldShowText = !event.isRange || event.isStart || isFirstDayOfWeek;
+
+                          if (shouldShowText) {
+                            return Text(
+                              event.title.length > 7 ? event.title.substring(0, 7) : event.title,
+                              style: TextStyle(
+                                color: Color.lerp(event.color, Colors.white, 0.35), 
+                                fontSize: 8, 
+                                fontWeight: FontWeight.bold, 
+                                fontFamily: "Inter"
+                              ),
+                              overflow: TextOverflow.clip,
+                              maxLines: 1,
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ],
             );
           },
+          todayBuilder: (context, day, focusedDay) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: 50),
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: AppColors.accentPurple,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                '${day.day}',
+                style: const TextStyle(color: Colors.white),
+              ),
+            );
+          }, 
         ),
         
         firstDay: DateTime.utc(2020, 1, 1),
         lastDay: DateTime.utc(2030, 12, 31),
+
         focusedDay: _focusedDay,
-        calendarFormat: _calendarFormat,
+        calendarFormat: CalendarFormat.month,
+        availableCalendarFormats: const {CalendarFormat.month: 'Month'},
         
         // Styling
         calendarStyle: const CalendarStyle(
-          todayDecoration: BoxDecoration(color: AppColors.accentPurple, shape: BoxShape.circle),
-          selectedDecoration: BoxDecoration(color: Colors.orangeAccent, shape: BoxShape.circle),
-          markerDecoration: BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle), // Dot color
+          cellAlignment: Alignment.topCenter,
         ),
-
-        // Range Support
-        rangeSelectionMode: RangeSelectionMode.toggledOn,
-        onRangeSelected: (start, end, focusedDay) {
-        },
-
-        onFormatChanged: (format) {
-          setState(() {
-            _calendarFormat = format;
-          });
-        },
       ),
     );
+  }
+
+  DateTime? _parseDate(dynamic d) {
+    if (d == null) return null;
+    if (d is int) return DateTime.fromMillisecondsSinceEpoch(d);
+    return DateTime.tryParse(d.toString());
   }
 
   List<CalendarEvent> _getEventsForDay(DateTime day) {
     List<CalendarEvent> eventsForThisDay = [];
 
     for (var trackerMap in _allTrackers) {
+      final bool isVisible = trackerMap['displayOnCalendar'] ?? true; 
+      if (!isVisible) continue;
+
       final String type = trackerMap['type'] ?? "";
       final List<dynamic> entries = trackerMap['entries'] ?? [];
       final String trackerName = trackerMap['name'] ?? 'Untitled';
@@ -142,57 +169,76 @@ class _CalendarPageState extends State<CalendarPage> {
 
       for (var entry in entries) {
         try {
-          // Handle Single Date Entries
           if (type == "Date list" || type == "Multi-Item Date List") {
-            DateTime entryDate;
-            if (entry['date'] is int) {
-              entryDate = DateTime.fromMillisecondsSinceEpoch(entry['date']);
-            } else {
-              entryDate = DateTime.parse(entry['date'].toString());
-            }
-
-            if (_isSameDay(day, entryDate)) {
-              eventsForThisDay.add(CalendarEvent(trackerName, trackerColor));
+            DateTime? entryDate = _parseDate(entry['date']);
+            if (entryDate != null && _isSameDay(day, entryDate)) {
+              eventsForThisDay.add(CalendarEvent(
+                entry['title'] ?? trackerName, 
+                trackerColor,
+                startDate: entryDate,
+                duration: 1,
+              ));
             }
           } 
-          
-          // Handle Date Range Entries
           else if (type == "Date range" || type == "Multi-Item Date Range") {
-            DateTime start;
-            DateTime? end;
+            DateTime? start = _parseDate(entry['date']);
+            DateTime? end = _parseDate(entry['endDate']);
 
-            DateTime now = DateTime.now();
-            DateTime todayMidnight = DateTime(now.year, now.month, now.day);
+            if (start == null) continue;
 
+            DateTime todayMidnight = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
             DateTime effectiveEnd = end ?? todayMidnight;
+            
+            // Calculate total duration in days for sorting
+            int duration = effectiveEnd.difference(start).inDays + 1;
 
-            // Parse Start Date
-            if (entry['date'] is int) {
-              start = DateTime.fromMillisecondsSinceEpoch(entry['date']);
-            } else {
-              start = DateTime.parse(entry['date'].toString());
-            }
-
-            // Range logic
             bool isStart = _isSameDay(day, start);
             bool isEnd = (end != null) ? _isSameDay(day, end) : false;
 
             if (isStart || (day.isAfter(start) && day.isBefore(effectiveEnd.add(const Duration(days: 1))))) {
               eventsForThisDay.add(CalendarEvent(
-                entry['title'] ?? trackerName, // Entry title or Tracker Name
+                entry['title'] ?? trackerName,
                 trackerColor,
                 isRange: true,
                 isStart: isStart,
                 isEnd: isEnd,
+                startDate: start,
+                duration: duration,
               ));
             }
           }
         } catch (e) {
-          debugPrint("Error parsing entry for $trackerName: $e");
+          debugPrint("Error parsing entry: $e");
         }
       }
     }
-    return eventsForThisDay;
+
+    // 1. Remove duplicates
+    var uniqueEvents = eventsForThisDay.toSet().toList();
+
+    // 2. Sort by Priority
+    uniqueEvents.sort((a, b) {
+      // Rule 1: Ranges always come before single dates
+      if (a.isRange != b.isRange) {
+        return a.isRange ? -1 : 1;
+      }
+
+      if (a.isRange) {
+        // Rule 2: Align to previous day (Earlier start dates get higher lanes)
+        if (a.startDate != b.startDate) {
+          return a.startDate.compareTo(b.startDate);
+        }
+        // Rule 3: Longest ranges first if they start on the same day
+        if (a.duration != b.duration) {
+          return b.duration.compareTo(a.duration);
+        }
+      }
+
+      // Rule 4: Alphabetical fallback for stability
+      return a.title.compareTo(b.title);
+    });
+
+    return uniqueEvents;
   }
 
   bool _isSameDay(DateTime a, DateTime b) {

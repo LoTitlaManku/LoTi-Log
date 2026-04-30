@@ -7,6 +7,13 @@ import 'settings_page_main.dart';
 import 'calendar_page_main.dart';
 import 'themes.dart';
 
+// If crashing run:
+// flutter cleab
+// flutter pub get
+// If still doesn't work:
+// flutter run -d windows -v
+
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await windowManager.ensureInitialized();
