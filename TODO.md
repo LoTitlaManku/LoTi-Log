@@ -37,7 +37,7 @@
     - Tags
     - Folders
     ✓ Stats/calendar view
-    ✗ Notifs?
+    - Notifs?
 
-    - Cloud backup?
+    ✗ Cloud backup?
     - 

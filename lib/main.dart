@@ -1,6 +1,8 @@
 
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:flutter/foundation.dart';
 
 import 'tracker_page_main.dart';
 import 'settings_page_main.dart';
@@ -8,7 +10,7 @@ import 'calendar_page_main.dart';
 import 'themes.dart';
 
 // If crashing run:
-// flutter cleab
+// flutter clean
 // flutter pub get
 // If still doesn't work:
 // flutter run -d windows -v
@@ -16,20 +18,19 @@ import 'themes.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await windowManager.ensureInitialized();
 
-  WindowOptions windowOptions = const WindowOptions(
-    size: Size(390, 844), // iPhone 13/14/15 size
-    center: true,
-    backgroundColor: Colors.transparent,
-    skipTaskbar: false,
-    titleBarStyle: TitleBarStyle.hidden,
-  );
-
-  windowManager.waitUntilReadyToShow(windowOptions, () async {
-    await windowManager.show();
-    await windowManager.focus();
-  });
+  if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+    await windowManager.ensureInitialized();
+    WindowOptions windowOptions = const WindowOptions(
+      size: Size(800, 600),
+      center: true,
+      title: "Loti Log",
+    );
+    windowManager.waitUntilReadyToShow(windowOptions, () async {
+      await windowManager.show();
+      await windowManager.focus();
+    });
+  }
 
   runApp(const LotiApp());
 }

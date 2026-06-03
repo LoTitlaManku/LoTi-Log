@@ -8,6 +8,11 @@ class Tracker {
   String type;
   bool displayOnCalendar;
   Color color;
+  bool notifications;
+  String? notificationFrequency;
+  int? notificationHour;
+  int? notificationMinute;
+  DateTime? notificationDate;
   List<TrackerEntry> entries;
 
   Tracker({
@@ -15,6 +20,11 @@ class Tracker {
     required this.type, 
     required this.displayOnCalendar,
     required this.color, 
+    this.notifications = false,
+    this.notificationFrequency,
+    this.notificationHour,
+    this.notificationMinute,
+    this.notificationDate,
     List<TrackerEntry>? entries, 
   }) : entries = entries ?? [];
 
@@ -25,6 +35,11 @@ class Tracker {
       'type': type,
       'displayOnCalendar': displayOnCalendar,
       'color': color.toARGB32(),
+      'notifications': notifications,
+      'notificationFrequency': notificationFrequency,
+      'notificationHour': notificationHour,
+      'notificationMinute': notificationMinute,
+      'notificationDate': notificationDate,
       'entries': entries.map((e) => e.toMap()).toList(),
     };
   }
@@ -36,6 +51,11 @@ class Tracker {
       type: map['type'],
       displayOnCalendar: map['displayOnCalendar'],
       color: Color(map['color']),
+      notifications: map['notifications'] ?? false,
+      notificationFrequency: map['notificationFrequency'],
+      notificationHour: map['notificationHour'],
+      notificationMinute: map['notificationMinute'],
+      notificationDate: map['notificationDate'],
       entries: (map['entries'] as List<dynamic>?)
           ?.map((e) => TrackerEntry.fromMap(e))
           .toList() ?? [],

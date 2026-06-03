@@ -86,7 +86,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
       final String jsonString = const JsonEncoder.withIndent('  ').convert(exportMap);
 
-      String? outputPath = await FilePicker.platform.saveFile(
+      String? outputPath = await FilePicker.saveFile(
         dialogTitle: 'Export data as JSON',
         fileName: 'data.json',
         type: FileType.custom,
@@ -115,7 +115,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _importData() async {
     try {
       // Pick the file
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
+      FilePickerResult? result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['json'],
       );

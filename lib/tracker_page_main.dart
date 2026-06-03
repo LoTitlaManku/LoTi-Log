@@ -12,6 +12,7 @@ import 'tracker_page_daterange.dart';
 import 'tracker_page_multi_datelist.dart';
 import 'tracker_page_multi_daterange.dart';
 import 'signals.dart';
+import 'notifications.dart';
 
 // #########################################################################################
 
@@ -26,10 +27,12 @@ class _TrackerPageState extends State<TrackerPage> {
   List<Tracker> trackers = [Tracker(name: "Example Tracker", type: "Date list", displayOnCalendar: true, color: AppColors.brightPurple)];
   List<Tracker> _backupTrackers = [];
 
-  final TextEditingController _nameController = TextEditingController();
   String _selectedType = "Date list";
   Color _selectedColor = AppColors.brightPurple;
   bool _selectedDisplayOnCalendar = true;
+  bool _selectedNotifications = false;
+
+  final TextEditingController _nameController = TextEditingController();
   final List<Color> _colorOptions = [AppColors.brightPurple, Colors.red, Colors.green, Colors.blue, Colors.orange];
 
   bool _isReordering = false;
@@ -37,8 +40,13 @@ class _TrackerPageState extends State<TrackerPage> {
   @override
   void initState() {
     super.initState();
+    _initNotifications();
     trackerRefreshSignal.addListener(_loadData);
     _loadData();
+  }
+
+  Future<void> _initNotifications() async {
+    await NotificationService().init();
   }
 
   // Saves data
@@ -126,6 +134,11 @@ class _TrackerPageState extends State<TrackerPage> {
               leading: const Icon(Icons.delete, color: Colors.red),
               title: const Text("Delete", style: TextStyle(color: Colors.red)),
               onTap: () {
+                if (trackers[index].notifications == true) {
+                  var notificationService = NotificationService();
+                  notificationService.cancelNotification(trackers[index].hashCode);
+                }
+
                 setState(() {
                   trackers.removeAt(index);
                 });
@@ -153,15 +166,33 @@ class _TrackerPageState extends State<TrackerPage> {
   }
 
   void _showAddDialog({bool isEdit = false, int? index}) {
+    var selectedNotificationFrequency = "Daily";
+    var selectedNotificationTime = const TimeOfDay(hour: 9, minute: 0);
+    var selectedNotificationDate = DateTime.now();
+
     // If editing, fill the controllers with the existing data
     if (isEdit && index != null) {
       _nameController.text = trackers[index].name;
       _selectedType = trackers[index].type;
       _selectedColor = trackers[index].color;
+      _selectedDisplayOnCalendar = trackers[index].displayOnCalendar;
+      _selectedNotifications = trackers[index].notifications;
+
+      if (trackers[index].notificationFrequency != null) {
+        selectedNotificationFrequency = trackers[index].notificationFrequency!;
+      }
+      if (trackers[index].notificationHour != null && trackers[index].notificationMinute != null) {
+        selectedNotificationTime = TimeOfDay(hour: trackers[index].notificationHour!, minute: trackers[index].notificationMinute!);
+      }
+      if (trackers[index].notificationDate != null) {
+        selectedNotificationDate = trackers[index].notificationDate!;
+      }
     } else {
       _nameController.clear();
       _selectedType = "Date list";
       _selectedColor = AppColors.brightPurple;
+      _selectedDisplayOnCalendar = true;
+      _selectedNotifications = false;
     }
 
     showDialog(
@@ -173,7 +204,13 @@ class _TrackerPageState extends State<TrackerPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Name field
-              TextField(controller: _nameController, decoration: const InputDecoration(labelText: "Tracker Name")),
+              TextField(
+                controller: _nameController, 
+                decoration: InputDecoration(
+                  hintText: "Name*", 
+                  hintStyle: AppTextStyles.midHint()
+                )
+              ),
               
               // Type dropdown
               DropdownButtonFormField<String>(
@@ -209,6 +246,103 @@ class _TrackerPageState extends State<TrackerPage> {
                 ),
               ),
 
+              // Notification settings
+              if (_selectedType == "Date list") ...[
+                // Show notification toggle
+                Padding(
+                  padding: EdgeInsets.zero,
+                  child: Row(
+                    children: [
+                      const Text("Toggle notifications", style: TextStyle(fontSize: 15, fontFamily: "Inter")),
+                      const Spacer(),
+                      Transform.scale(
+                        scale: 0.8,
+                        child: Switch(
+                          value: _selectedNotifications,
+                          onChanged: (bool value) async {
+                            if (value) {
+                              var notificationService = NotificationService();
+                              await notificationService.requestPermissions();
+                            }
+                            setDialogState(() {
+                              _selectedNotifications = value;
+                            });
+                            setState(() {
+                              _selectedNotifications = value;
+                            });
+                          },                       
+                        activeTrackColor: AppColors.faintPurple,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Show details of toggled on
+                if (_selectedNotifications) ...[
+                  Container(
+                    margin: const EdgeInsets.only(top: 8, bottom: 8),
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withAlpha(15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text("Start date:", style: AppTextStyles.subOne()),
+                            // Date picker button
+                            TextButton(
+                              onPressed: () async {
+                                final picked = await showDatePicker(
+                                  context: context,
+                                  initialDate: selectedNotificationDate,
+                                  firstDate: DateTime(2000),
+                                  lastDate: DateTime.now(),
+                                );
+                                if (picked != null) setDialogState(() => selectedNotificationDate = picked);
+                              },
+                              child: Text(
+                                "${selectedNotificationDate.day}/${selectedNotificationDate.month}/${selectedNotificationDate.year}", 
+                                style: AppTextStyles.dateOne(),
+                                ),
+                            ),
+                          ]
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Repeat choice
+                            Text("Repeat", style: AppTextStyles.subOne()),
+                            DropdownButton<String>(
+                              value: selectedNotificationFrequency,
+                              underline: const SizedBox.shrink(),
+                              alignment: Alignment.center,
+                              items: ["Daily", "Weekly", "Monthly"].map((f) => DropdownMenuItem(
+                                value: f, 
+                                child: Text(f.toLowerCase(), style: AppTextStyles.subOne())
+                              )).toList(),
+                              onChanged: (val) => setDialogState(() => selectedNotificationFrequency = val!),
+                            ),
+                            // Time choice
+                            Text("at", style: AppTextStyles.subOne()),                            
+                            TextButton(
+                              onPressed: () async {
+                                var picked = await showTimePicker(context: context, initialTime: selectedNotificationTime);
+                                if (picked != null) setDialogState(() => selectedNotificationTime = picked);
+                              },
+                              child: Text(selectedNotificationTime.format(context), style: AppTextStyles.dateOne()),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+
               // Color selection row
               const SizedBox(height: 10),
               Row(
@@ -230,26 +364,55 @@ class _TrackerPageState extends State<TrackerPage> {
             TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
             // Save button
             ElevatedButton(
-              onPressed: () {
-                String name = _nameController.text.trim();
+              onPressed: () async {
+                var name = _nameController.text.trim();
                 if (name.isEmpty) return;
+
+                var notificationService = NotificationService();
 
                 setState(() {
                   if (isEdit && index != null) {
-                    // Preserve the existing entries when creating the updated Tracker
-                    final existingEntries = trackers[index].entries;
+                    var existingEntries = trackers[index].entries;
                     trackers[index] = Tracker(
                       name: name, 
                       type: _selectedType, 
                       displayOnCalendar: _selectedDisplayOnCalendar,
                       color: _selectedColor,
+                      notifications: _selectedNotifications,
+                      notificationFrequency: _selectedNotifications ? selectedNotificationFrequency : null,
+                      notificationHour: _selectedNotifications ? selectedNotificationTime.hour : null,
+                      notificationMinute: _selectedNotifications ? selectedNotificationTime.minute : null,
                       entries: existingEntries,
                     );
+                    notificationService.cancelNotification(trackers[index].hashCode);
                   } else {
-                    trackers.add(Tracker(name: name, type: _selectedType, displayOnCalendar: _selectedDisplayOnCalendar, color: _selectedColor));
+                    trackers.add(Tracker(
+                      name: name, 
+                      type: _selectedType, 
+                      displayOnCalendar: _selectedDisplayOnCalendar, 
+                      color: _selectedColor,
+                      notifications: _selectedNotifications,
+                      notificationFrequency: _selectedNotifications ? selectedNotificationFrequency : null,
+                      notificationHour: _selectedNotifications ? selectedNotificationTime.hour : null,
+                      notificationMinute: _selectedNotifications ? selectedNotificationTime.minute : null,
+                    ));
                   }
                 });
                 _saveData();
+
+                // Setup new notification
+                var trackerToSchedule = isEdit ? trackers[index!] : trackers.last;
+                if (trackerToSchedule.notifications && trackerToSchedule.notificationHour != null) {
+                  await notificationService.scheduleRepeatingNotification(
+                    id: trackerToSchedule.hashCode, 
+                    title: "LoTi Reminder:",
+                    body: "You haven't updated $name yet $selectedNotificationFrequency",
+                    hour: trackerToSchedule.notificationHour!,
+                    minute: trackerToSchedule.notificationMinute!,
+                    frequency: trackerToSchedule.notificationFrequency!,
+                  );
+                }
+
                 _nameController.clear();
                 Navigator.pop(context);
               },

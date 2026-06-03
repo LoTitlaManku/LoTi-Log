@@ -16,8 +16,11 @@ dependencies:
   flutter_svg: ^2.0.10
   url_launcher: ^6.3.0
   image_picker: ^1.1.0
-  file_picker: ^5.2.3
+  file_picker: ^11.0.2
   table_calendar: ^3.2.0
+  flutter_local_notifications: ^21.0.0
+  flutter_timezone: ^5.0.2
+  timezone: ^0.11.0
 
 dev_dependencies:
   flutter_test:
@@ -39,5 +42,5 @@ flutter:
     - assets/icons/range_v2.svg
     - assets/icons/list_v2.svg
     - assets/icons/range_list_v2.svg
-    - assets/other/rickroll.gif
-    - assets/other/no_connection.gif
+    # - assets/other/rickroll.gif
+    # - assets/other/no_connection.gif
