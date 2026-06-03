@@ -19,12 +19,10 @@ jobs:
           # If you have an ios folder, we need to make sure pods are ready
           cd ios && pod install || echo "No podfile found, skipping"
 
-      - name: Build iOS App Bundle
-        # Building the 'ios' target is safer for unsigned workflows
-        run: flutter build ios --release --no-codesign
+      - name: Build Unsigned IPA
+        run: flutter build ipa --release --no-codesign
         
       - name: Zip App for SideStore
-        # SideStore can install a zipped .app bundle renamed to .ipa
         run: |
           mkdir -p build/ios/iphoneos/Payload
           cp -r build/ios/iphoneos/Runner.app build/ios/iphoneos/Payload/
