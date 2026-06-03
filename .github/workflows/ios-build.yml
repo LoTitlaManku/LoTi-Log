@@ -1,4 +1,3 @@
-
 name: Build iOS IPA
 on: [push]
 
@@ -7,7 +6,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4 # Updated to v4
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -18,10 +17,11 @@ jobs:
         run: flutter pub get
 
       - name: Build IPA
-        run: flutter build ipa --no-codesign # This builds the binary without needing the certs yet
-
+        # We use --no-codesign because SideStore will handle the signing later
+        run: flutter build ipa --no-codesign 
+        
       - name: Upload Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4 # Updated to v4
         with:
           name: release-ipa
           path: build/ios/ipa/*.ipa
