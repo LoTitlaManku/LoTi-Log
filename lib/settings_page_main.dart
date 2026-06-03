@@ -85,23 +85,25 @@ class _SettingsPageState extends State<SettingsPage> {
       };
 
       final String jsonString = const JsonEncoder.withIndent('  ').convert(exportMap);
+      final Uint8List bytes = utf8.encode(jsonString);
 
       String? outputPath = await FilePicker.saveFile(
         dialogTitle: 'Export data as JSON',
         fileName: 'data.json',
         type: FileType.custom,
         allowedExtensions: ['json'],
+        bytes: bytes,
       );
 
-      if (outputPath != null) {
+      if (outputPath != null && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
         final File file = File(outputPath);
         await file.writeAsString(jsonString);
+      }
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("All data exported successfully!")),
-          );
-        }
+      if (mounted && outputPath != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("All data exported successfully!")),
+        );
       }
     } catch (e) {
       if (mounted) {
