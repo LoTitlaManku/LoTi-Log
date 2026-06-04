@@ -9,9 +9,19 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
 
   Future<void> init() async {
-    tz.initializeTimeZones();
-    final String timeZoneName = (await FlutterTimezone.getLocalTimezone()).toString();
-    tz.setLocalLocation(tz.getLocation(timeZoneName));
+    try {
+      tz.initializeTimeZones();
+      final String timeZoneName = (await FlutterTimezone.getLocalTimezone()).toString();
+      tz.setLocalLocation(tz.getLocation(timeZoneName));
+
+    } catch (e) {
+      debugPrint("Failed to parse local timezone, falling back to UTC: $e");
+      tz.setLocalLocation(tz.getLocation('Europe/London'));
+    }
+
+    // Linux-specific settings
+    const LinuxInitializationSettings initializationSettingsLinux =
+        LinuxInitializationSettings(defaultActionName: 'Open notification');
 
     // Android-specific settings
     final bool? isAllowed = await _notifications
@@ -33,9 +43,11 @@ class NotificationService {
       requestSoundPermission: true,
     );
 
+    // Combine settings and initialize
     const InitializationSettings settings = InitializationSettings(
       android: androidSettings,
       iOS: iosSettings,
+      linux: initializationSettingsLinux,
     );
 
     await _notifications.initialize(

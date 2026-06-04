@@ -19,8 +19,8 @@ jobs:
           # If you have an ios folder, we need to make sure pods are ready
           cd ios && pod install || echo "No podfile found, skipping"
 
-      - name: Build Unsigned IPA
-        run: flutter build ipa --release --no-codesign
+      - name: Build iOS App Bundle
+        run: flutter build ios --release --no-codesign
         
       - name: Zip App for SideStore
         run: |
