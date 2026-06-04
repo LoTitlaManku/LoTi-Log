@@ -42,5 +42,12 @@ flutter:
     - assets/icons/range_v2.svg
     - assets/icons/list_v2.svg
     - assets/icons/range_list_v2.svg
-    # - assets/other/rickroll.gif
-    # - assets/other/no_connection.gif
+    - assets/other/rickroll.gif
+    - assets/other/no_connection.gif
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icon/app_icon_full.png"
+  remove_alpha_ios: true
+  adaptive_icon_foreground: "assets/icon/app_icon_full.png"
