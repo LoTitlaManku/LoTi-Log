@@ -328,7 +328,7 @@ class _DateListDetailPageState extends State<DateListDetailPage> {
               return ListTile(
                 tileColor: (index % 2 == 0) ? Colors.black : Colors.grey[900],
                 title: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start, // Better alignment for lists
+                  crossAxisAlignment: CrossAxisAlignment.center, // Better alignment for lists
                   children: [
                     Text(formattedDate, style: const TextStyle(fontSize: 16)),
                     if (trackerEntry.note != null && trackerEntry.note!.isNotEmpty)
